@@ -50,7 +50,7 @@ Use this skill to turn long-form content into usable text and high-signal insigh
    - Cleaned transcript
    - Rough speaker transcript
    - Insight memo
-   - For long-form content, expand the insight memo into a multi-section analysis rather than a short recap.
+   - For long-form content, expand the insight memo into a genuinely analytical memo rather than a longer recap.
    - Deliver the substantive summary directly in the assistant response. Do not hide the main analysis in a file unless the user explicitly asks for file-only output.
    - Treat any source with chapters, explicit section markers, or multiple major topic transitions as requiring a structure-aware memo, not just a summary.
    - When the user asks for a "detailed" or "in-depth" summary, default to analytical briefing depth rather than concise recap depth.
@@ -61,6 +61,16 @@ Use this skill to turn long-form content into usable text and high-signal insigh
    - If there is no reliable preference source, produce a general high-value insight memo instead of inventing a user profile.
 
 ## Operating Rules
+
+### Output Language
+
+- By default, respond in the language the user used in their message.
+- If the user message is only a bare URL, file path, or other content-free pointer, use the dominant language of the source content.
+- If the user message contains only a few tokens plus a URL and those tokens do not clearly indicate a preferred output language, use the dominant language of the source content.
+- If the user explicitly asks for another language, follow that instruction.
+- If the source is substantially bilingual, prefer the dominant spoken or written language of the source.
+- Do not switch languages just because translated subtitles or metadata are available in another language.
+- Translated subtitles, translated metadata, or platform-generated translation tracks do not by themselves determine the output language.
 
 ### Mandatory Fallback Rule
 
@@ -139,7 +149,7 @@ Read `references/speaker-segmentation.md` for the segmentation rubric.
 - Match depth to source length. A multi-hour podcast or interview should not collapse into a handful of bullets unless the user explicitly asks for a short version.
 - For long-form content, give the user enough analysis that they can understand the internal structure, strongest arguments, tensions, and implications without opening a sidecar memo file.
 - When the source is conversational, write the memo after reviewing the speaker-segmented transcript, not directly from raw subtitles alone.
-- Do not treat format sections as the goal. The goal is to complete the minimum analysis actions described in `references/insight-template.md`.
+- Do not treat headings, neat outlines, or section count as the goal. The goal is to complete the minimum analysis actions described in `references/insight-template.md`.
 - For multi-hour content, do at least two passes before writing:
   - pass 1: recover the structure of the source from chapters or inferred topic shifts
   - pass 2: synthesize cross-cutting claims, tensions, worldview, and implications across those sections
@@ -153,6 +163,84 @@ Read `references/speaker-segmentation.md` for the segmentation rubric.
 - Highlight implications for knowledge workers, builders, researchers, operators, or other explicitly requested audiences.
 - For Codex/OpenClaw-style users, include workflow and agentic takeaways when relevant.
 - If files are also created, mention them after the in-chat analysis rather than replacing the in-chat analysis with a pointer.
+- Prioritize analytical density over surface coverage. A longer response that mostly paraphrases, walks chapter-by-chapter, or lists topics is worse than a somewhat shorter response with real interpretation.
+- For substantial interviews, explicitly identify:
+  - the source's real central question
+  - the speaker's answer to that question
+  - the deeper worldview, frame, or narrative beneath the explicit claims
+  - what the speaker is arguing against, resisting, or trying to redefine
+  - which claims are strongest, weakest, most speculative, or most strategic
+- Repeatedly move from:
+  - what was said
+  - to why it matters
+  - what it assumes
+  - what it reacts against
+  - how it connects to other parts of the source
+  - what follows from it
+
+### Preferred Writing Style
+
+- When the user asks for a detailed summary, default to an editorial analytical style rather than a sterile report style.
+- Prefer opening with 1 short orienting paragraph that states:
+  - what the source is ostensibly about
+  - what its real central question is
+  - the speaker's or source's core answer
+- After that, prefer a `总摘要` or equivalent top-level synthesis section before the detailed breakdown.
+- Then expand by major idea clusters, conversation arcs, or layered themes rather than by raw chronology alone.
+- Use headings that sound like analytical section titles, not database labels.
+- Favor prose-first explanation. Bullets are allowed for compact enumerations, but the default should feel like a well-edited long-form article.
+- In Chinese, prefer writing that reads like a strong magazine-style or essay-style briefing:
+  - clear thesis up front
+  - smooth transitions
+  - interpretation mixed with recap
+  - selective emphasis on the most revealing moments
+- Do not let the response become an outline dump, timestamp dump, or chapter paraphrase with decorative headings.
+- When useful, use a structure similar to:
+  - brief framing paragraph
+  - `总摘要`
+  - `按内容结构详细总结` or another natural equivalent
+  - concluding section such as `最核心的观点`, `最有价值的地方`, or `值得注意的局限`
+- If the source naturally supports it, surface 4-8 especially important claims or patterns near the end in a compact synthesis block.
+- Preserve warmth and readability. The result should feel like a thoughtful human editor explaining why the source matters, not a transcript processor describing what appeared in sequence.
+
+### Depth Over Structure
+
+- Do not optimize for a fixed number of sections, a chapter-by-chapter recap, or a polished chronological notes dump.
+- Optimize for depth.
+- A response is not good enough if it mainly:
+  - summarizes what was said in order
+  - paraphrases the speaker more clearly without adding interpretation
+  - presents observations without explaining why they matter
+  - reads like an expanded recap rather than an argument about the source
+
+### Evaluation Requirement
+
+- For long-form interviews, lectures, and conversations, include judgment, not just explanation.
+- At minimum, assess:
+  - the strongest ideas or arguments
+  - the weakest or least-supported claims
+  - unresolved questions
+  - what the speaker may be overstating, understating, romanticizing, or strategically framing
+
+### Long-Form Enforcement
+
+- For interview, podcast, or lecture content longer than 180 minutes, the final in-chat response must be a full analytical memo, not a short summary.
+- The response must have substantial length for the chosen output language.
+- As a normal minimum bar:
+  - use roughly `1800-3000` characters when writing in Chinese, Japanese, or similarly dense scripts
+  - use roughly `1200-2000` words when writing in English or similarly spaced languages
+- Length is a support signal, not the goal. A response that meets the length bar but remains mostly recap, topic listing, or chronological summary still fails.
+- The memo must explicitly cover:
+  - the top-level thesis
+  - the source's real central question
+  - the conversation arc or source structure
+  - cross-cutting themes or recurring tensions
+  - what the speaker is arguing against
+  - strongest claims
+  - weakest or speculative claims
+  - implications
+  - unresolved questions
+- If the answer feels compressible into a few paragraphs, or if it mainly reads like a better-organized recap, it is too shallow unless the user explicitly requested brevity.
 
 Read `references/insight-template.md` before writing the final memo.
 
@@ -177,27 +265,68 @@ When the user does not specify a format, aim for these four deliverables:
 
 For long-form content such as multi-hour podcasts, lectures, or interviews, the default memo should include:
 
-1. A concise top-level summary
+1. A clear central thesis
 2. Enough structure that the reader can recover the flow of the source
 3. Cross-cutting patterns that recur across different parts of the source
 4. The larger narrative, assumption, or worldview the speaker is reinforcing or pushing against
 5. The most non-obvious or decision-relevant takeaways
 6. Open questions, tensions, or disagreements that remain
-7. A section on what the speaker is implicitly arguing against
-8. A section on what parts of the argument appear strongest, weakest, or most speculative
-9. A section on who should care and why
+7. What the speaker is implicitly arguing against
+8. What parts of the argument appear strongest, weakest, or most speculative
+9. Who should care and what they should update their view on
+
+When the source is an interview, podcast, or lecture and the user asks for a detailed summary, prefer this response shape unless the user requests another format:
+
+1. A short framing paragraph
+2. `总摘要`
+3. A detailed section organized by major content arcs or layered themes
+4. A compact closing synthesis of core viewpoints, stakes, or implications
 
 For especially long interview-style content, prefer this execution order:
 
-1. Reconstruct the conversation arc by chapter or topic blocks
-2. Identify 3-6 major claims or frames that organize the whole conversation
-3. Test each claim against moments from multiple parts of the source
-4. Write the memo as an analytical briefing, not as an expanded recap
+1. Identify the source's real central question
+2. Reconstruct the conversation arc by chapter or topic blocks
+3. Identify the major claims, contrasts, or frames that organize the whole conversation
+4. Test those claims against moments from multiple parts of the source
+5. Write the memo as an analytical briefing, not as an expanded recap
 
 In normal use, present the insight memo directly in the chat response.
 Use files for transcript artifacts and optional supporting materials, not as a substitute for the main answer.
 
 A multi-speaker media job is not complete if it returns only an insight memo without a cleaned transcript and a rough speaker transcript, unless the user explicitly requested summary-only output.
+
+## Delivery Order
+
+For long-form content, always do this order:
+
+1. full in-chat analytical memo
+2. brief note about transcript or artifact files
+3. caveats about subtitle quality, translation quality, or speaker uncertainty
+
+Never lead with artifact references.
+Never compress the memo just because files were created.
+Do not replace the in-chat analysis with a file pointer unless the user explicitly asked for file-only output.
+
+## Failure Modes
+
+The job is incomplete if the final in-chat answer is primarily:
+
+- a short recap
+- an executive summary under the long-form minimum bar
+- a pointer to saved files
+- a topic list without cross-section synthesis
+- a chapter recap without evaluation, tensions, or implications
+- a clearer paraphrase of the source that still does not identify deeper logic, assumptions, or stakes
+
+Creating transcript files does not reduce the obligation to provide a full in-chat analytical memo.
+
+## Bare URL Rule
+
+If the user provides only a URL or media file without format instructions:
+
+- infer the output language using the Output Language rules above
+- default to the full long-form memo when the source itself is long-form
+- do not default to brevity
 
 ## Not Sufficient For Completion
 
@@ -222,6 +351,21 @@ Before finalizing a response for a media URL, verify all of the following:
 - If media download or extraction was possible, did I run ASR?
 - If I did not run ASR, is there a concrete blocker preventing media access?
 - Am I relying only on show notes, metadata, or comments? If yes, the workflow is not complete unless the user explicitly requested summary-only output.
+
+## Pre-Final Checklist
+
+Before finalizing, verify all of the following:
+
+- Is the response written in the correct output language?
+- If the user message was only a bare URL or file, did I choose the source's dominant language rather than a translated metadata language?
+- Is the in-chat analysis above the long-form minimum bar when the source is long-form?
+- Did I explain the structure of the source, not just list topics?
+- Did I synthesize claims across multiple sections or chapters?
+- Did I include strengths, weaknesses, uncertainties, and implications?
+- Did I identify the source's central argument rather than merely its visible topics?
+- Did I explain what is genuinely insightful, contested, or strategically framed here, rather than just what was mentioned?
+- If someone read only my response, would they understand the deeper logic of the source rather than just its table of contents?
+- Am I relying on transcript files instead of the response body? If yes, expand the response.
 
 ## References
 

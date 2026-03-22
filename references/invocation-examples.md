@@ -42,6 +42,8 @@ Use when the user explicitly asks for a "detailed", "deep", or "thorough" summar
 ```text
 Use $summarize-anything on this content.
 Do not give a compact recap.
+Write it in an editorial long-form style, not as a sterile report.
+Start with a short framing paragraph, then give a `总摘要`, then expand by major content arcs or layered themes.
 Write an analytical briefing that first reconstructs the source's internal structure, then explains the deeper logic, strongest claims, tensions, and implications.
 For long conversational content, explicitly separate:
 1. what happened in the conversation
